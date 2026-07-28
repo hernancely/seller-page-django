@@ -49,3 +49,17 @@ class AdminRegistrationTest(TestCase):
         self.client.force_login(user)
         response = self.client.get("/admin/catalog/motocarro/")
         self.assertEqual(response.status_code, 200)
+
+
+from django.urls import reverse
+
+
+class LandingViewTest(TestCase):
+    def test_landing_page_returns_200(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_landing_page_shows_brand_and_whatsapp(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, "NORCARGUEROS")
+        self.assertContains(response, "https://wa.me/573133053895")

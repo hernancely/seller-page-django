@@ -1,0 +1,5 @@
+{% if mobile %}
+<a href="{{ href }}" hx-on:click="document.getElementById('nc-menu-toggle').checked=false" class="text-nc-ondark text-[18px] font-semibold">{{ label }}</a>
+{% else %}
+<a href="{{ href }}" class="text-nc-ondark text-base font-semibold">{{ label }}</a>
+{% endif %}

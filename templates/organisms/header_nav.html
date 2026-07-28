@@ -1,0 +1,27 @@
+<header class="sticky top-0 z-50 bg-nc-charcoal flex items-center justify-between px-8 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.25)]">
+  {% include "atoms/logo.html" %}
+  <nav class="hidden nc:flex gap-8 items-center">
+    {% include "molecules/nav_link.html" with href="#motocarros" label="Motocarros" %}
+    {% include "molecules/nav_link.html" with href="#repuestos" label="Repuestos" %}
+    {% include "molecules/nav_link.html" with href="#financiacion" label="Financiación" %}
+    {% include "molecules/nav_link.html" with href="#nosotros" label="Nosotros" %}
+    {% include "molecules/nav_link.html" with href="#contacto" label="Contacto" %}
+  </nav>
+  <div class="flex items-center gap-4">
+    <a href="https://wa.me/573133053895?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20motocarros" class="hidden nc:inline-block bg-nc-orange text-nc-charcoal font-bold text-[15px] px-5 py-2.5 rounded whitespace-nowrap">WhatsApp</a>
+    <label for="nc-menu-toggle" class="nc:hidden flex flex-col gap-1.5 p-2 cursor-pointer">
+      <span class="w-[26px] h-[3px] bg-white"></span>
+      <span class="w-[26px] h-[3px] bg-white"></span>
+      <span class="w-[26px] h-[3px] bg-white"></span>
+    </label>
+  </div>
+</header>
+<input type="checkbox" id="nc-menu-toggle" class="hidden peer">
+<div class="hidden peer-checked:flex nc:!hidden flex-col bg-nc-charcoal px-8 pt-2 pb-6 gap-[18px]">
+  {% include "molecules/nav_link.html" with href="#motocarros" label="Motocarros" mobile=True %}
+  {% include "molecules/nav_link.html" with href="#repuestos" label="Repuestos" mobile=True %}
+  {% include "molecules/nav_link.html" with href="#financiacion" label="Financiación" mobile=True %}
+  {% include "molecules/nav_link.html" with href="#nosotros" label="Nosotros" mobile=True %}
+  {% include "molecules/nav_link.html" with href="#contacto" label="Contacto" mobile=True %}
+  <a href="https://wa.me/573133053895" hx-on:click="document.getElementById('nc-menu-toggle').checked=false" class="text-nc-orange text-[18px] font-bold">Escríbenos por WhatsApp →</a>
+</div>

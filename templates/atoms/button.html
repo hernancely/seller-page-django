@@ -1,0 +1,7 @@
+{% if variant == "outline" %}
+<a href="{{ href }}" class="inline-block border-2 border-nc-outline-border text-white font-bold text-[17px] px-[30px] py-[14px] rounded">{{ label }}</a>
+{% elif variant == "dark" %}
+<a href="{{ href }}" class="inline-block bg-nc-charcoal text-white font-bold text-base px-8 py-4 rounded">{{ label }}</a>
+{% else %}
+<a href="{{ href }}" class="inline-block bg-nc-orange text-nc-charcoal font-bold text-[17px] px-8 py-4 rounded">{{ label }}</a>
+{% endif %}
