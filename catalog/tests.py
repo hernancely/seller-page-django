@@ -69,3 +69,11 @@ class LandingViewTest(TestCase):
         self.assertContains(response, "FUERZA PARA")
         self.assertContains(response, "TU NEGOCIO")
         self.assertContains(response, "Cotizar por WhatsApp")
+
+    def test_models_and_specs_render(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, "MTC 200")
+        self.assertContains(response, "MTC 250")
+        self.assertContains(response, "MTC 300")
+        self.assertContains(response, "600 kg")
+        self.assertContains(response, "Carga liviana")

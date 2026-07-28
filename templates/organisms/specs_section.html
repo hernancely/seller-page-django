@@ -1,0 +1,15 @@
+<section id="fichas" class="bg-nc-bg-alt px-12 py-24">
+  <div class="max-w-[1280px] mx-auto">
+    {% include "molecules/section_heading.html" with eyebrow="Especificaciones" title="Fichas técnicas" %}
+    <div class="grid grid-cols-1 nc:grid-cols-3 gap-8">
+      {% for m in motocarros %}
+      <div class="bg-white rounded-lg p-8 border-t-4 border-nc-orange">
+        <div class="font-display font-extrabold text-[26px] mb-5">{{ m.nombre }}</div>
+        {% for s in m.specs.all %}
+        {% include "molecules/spec_row.html" with s=s %}
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>

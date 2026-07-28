@@ -1,0 +1,13 @@
+<div class="bg-white border border-nc-border rounded-lg overflow-hidden flex flex-col">
+  <div class="h-[220px] w-full rounded-none bg-nc-border flex items-center justify-center text-nc-text-soft text-sm">Foto {{ m.nombre }}</div>
+  <div class="p-6 flex flex-col gap-3 flex-1">
+    <div class="font-display font-extrabold text-[28px]">{{ m.nombre }}</div>
+    <div class="text-nc-text-soft text-[15px] leading-normal">{{ m.descripcion }}</div>
+    <div class="flex gap-2 flex-wrap mt-1">
+      {% for t in m.tags %}
+      {% include "atoms/badge.html" with label=t %}
+      {% endfor %}
+    </div>
+    <a href="#fichas" class="mt-auto pt-3 font-bold text-[15px] text-nc-link hover:text-nc-link-hover">Ver ficha técnica →</a>
+  </div>
+</div>

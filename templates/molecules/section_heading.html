@@ -1,0 +1,21 @@
+{% if variant == "financiacion" %}
+<div>
+  <div class="text-nc-orange-eyebrow-onbrand font-bold text-[15px] tracking-[2px] uppercase mb-3">{{ eyebrow }}</div>
+  <h2 class="font-display font-extrabold text-[40px] text-nc-charcoal mb-5">{{ title }}</h2>
+</div>
+{% elif variant == "nosotros" %}
+<div>
+  <div class="text-nc-orange-dark font-bold text-[15px] tracking-[2px] uppercase mb-3">{{ eyebrow }}</div>
+  <h2 class="font-display font-extrabold text-[40px] text-nc-text mb-5">{{ title }}</h2>
+</div>
+{% elif variant == "contacto" %}
+<div>
+  <div class="text-nc-orange font-bold text-[15px] tracking-[2px] uppercase mb-3">{{ eyebrow }}</div>
+  <h2 class="font-display font-extrabold text-[40px] text-white mb-7">{{ title }}</h2>
+</div>
+{% else %}
+<div class="text-center mb-14">
+  <div class="text-nc-orange-dark font-bold text-[15px] tracking-[2px] uppercase mb-3">{{ eyebrow }}</div>
+  <h2 class="font-display font-extrabold text-[44px] text-nc-text m-0">{{ title }}</h2>
+</div>
+{% endif %}

@@ -1,0 +1,8 @@
+<section id="motocarros" class="px-12 py-24 max-w-[1280px] mx-auto">
+  {% include "molecules/section_heading.html" with eyebrow="Catálogo" title="Nuestros motocarros" %}
+  <div class="grid grid-cols-1 nc:grid-cols-3 gap-8">
+    {% for m in motocarros %}
+    {% include "molecules/model_card.html" with m=m %}
+    {% endfor %}
+  </div>
+</section>
