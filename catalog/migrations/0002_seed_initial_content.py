@@ -79,6 +79,7 @@ def seed_data(apps, schema_editor):
 
 def remove_data(apps, schema_editor):
     apps.get_model("catalog", "Motocarro").objects.all().delete()
+    apps.get_model("catalog", "Repuesto").objects.all().delete()
     apps.get_model("catalog", "CategoriaRepuesto").objects.all().delete()
 
 
