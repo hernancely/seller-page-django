@@ -1,5 +1,34 @@
 {% extends "templates/base.html" %}
 {% block title %}Norcargueros | Motocarros y Repuestos en Cúcuta, Norte de Santander{% endblock %}
+{% block meta %}
+<meta name="description" content="Venta de motocarros de carga y repuestos originales en Cúcuta, Norte de Santander. Financiación, soporte técnico y respaldo directo de Norcargueros.">
+<meta name="keywords" content="motocarros Cúcuta, motocargueros Norte de Santander, repuestos motocarro, venta motocarros Colombia, motocarro de carga Cúcuta">
+<link rel="canonical" href="https://norcargueros.com/">
+<meta property="og:type" content="business.business">
+<meta property="og:title" content="Norcargueros | Motocarros y Repuestos en Cúcuta">
+<meta property="og:description" content="Motocarros de trabajo resistentes y repuestos originales en Cúcuta. Financiación y respaldo técnico incluidos.">
+<meta property="og:locale" content="es_CO">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "AutoDealer",
+  "name": "Norcargueros",
+  "description": "Venta de motocarros de carga y repuestos originales en Cúcuta, Norte de Santander.",
+  "areaServed": ["Cúcuta", "Norte de Santander", "Colombia"],
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Cúcuta",
+    "addressRegion": "Norte de Santander",
+    "addressCountry": "CO"
+  },
+  "telephone": "+573133053895",
+  "priceRange": "$$"
+}
+</script>
+{% endblock %}
 {% block content %}
 <div class="w-full overflow-x-clip">
   {% include "organisms/header_nav.html" %}

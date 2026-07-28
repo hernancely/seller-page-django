@@ -119,3 +119,24 @@ class LandingPartsGridTest(TestCase):
         self.assertContains(response, "hx-get")
         self.assertContains(response, 'id="parts-grid"')
         self.assertContains(response, "Consultar disponibilidad de repuesto")
+
+
+class SeoTest(TestCase):
+    def test_title_and_meta(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(
+            response,
+            "<title>Norcargueros | Motocarros y Repuestos en Cúcuta, Norte de Santander</title>",
+        )
+        self.assertContains(response, 'name="description"')
+        self.assertContains(response, 'rel="canonical"')
+        self.assertContains(response, 'property="og:locale" content="es_CO"')
+
+    def test_json_ld_schema(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, '"@type": "AutoDealer"')
+        self.assertContains(response, '"telephone": "+573133053895"')
+
+    def test_single_h1(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertEqual(response.content.decode().count("<h1"), 1)
