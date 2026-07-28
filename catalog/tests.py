@@ -63,3 +63,9 @@ class LandingViewTest(TestCase):
         response = self.client.get(reverse("catalog:landing"))
         self.assertContains(response, "NORCARGUEROS")
         self.assertContains(response, "https://wa.me/573133053895")
+
+    def test_hero_shows_headline_and_ctas(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, "FUERZA PARA")
+        self.assertContains(response, "TU NEGOCIO")
+        self.assertContains(response, "Cotizar por WhatsApp")
