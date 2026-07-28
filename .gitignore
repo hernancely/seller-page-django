@@ -1,1 +1,9 @@
 .superpowers/
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+node_modules/
+static/css/style.css
+media/
+.DS_Store
