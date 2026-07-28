@@ -13,6 +13,11 @@ class LandingView(TemplateView):
         context["categorias"] = CategoriaRepuesto.objects.all()
         context["repuestos"] = Repuesto.objects.select_related("categoria")
         context["categoria_activa"] = None
+        context["beneficios"] = [
+            {"titulo": "Trámite rápido", "desc": "Aprobación en pocos días hábiles"},
+            {"titulo": "Cuotas flexibles", "desc": "Planes ajustados a tu flujo de caja"},
+            {"titulo": "Respaldo directo", "desc": "Asesoría de Norcargueros durante todo el crédito"},
+        ]
         return context
 
 

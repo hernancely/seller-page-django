@@ -78,6 +78,22 @@ class LandingViewTest(TestCase):
         self.assertContains(response, "600 kg")
         self.assertContains(response, "Carga liviana")
 
+    def test_financing_benefits_render(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, "Trámite rápido")
+        self.assertContains(response, "Cuotas flexibles")
+        self.assertContains(response, "Respaldo directo")
+
+    def test_about_and_contact_content(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, "Trabajamos donde tú trabajas")
+        self.assertContains(response, "313 305 3895")
+        self.assertContains(response, "Cúcuta, Norte de Santander")
+
+    def test_contact_section_has_no_form(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertNotContains(response, "<form")
+
 
 class PartsFilterViewTest(TestCase):
     def test_no_filter_returns_all_repuestos(self):

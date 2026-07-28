@@ -1,0 +1,19 @@
+<section id="contacto" class="bg-nc-charcoal px-12 py-24">
+  <div class="max-w-[1280px] mx-auto grid grid-cols-1 nc:grid-cols-2 gap-14">
+    <div>
+      {% include "molecules/section_heading.html" with variant="contacto" eyebrow="Contacto" title="Hablemos de tu próximo motocarro" %}
+      <div class="flex flex-col gap-5 mb-8">
+        <div class="flex gap-3.5 items-center">
+          {% include "atoms/icon_dot.html" %}
+          <span class="text-nc-ondark text-[17px]">Cúcuta, Norte de Santander</span>
+        </div>
+        <div class="flex gap-3.5 items-center">
+          {% include "atoms/icon_dot.html" %}
+          <span class="text-nc-ondark text-[17px]">313 305 3895</span>
+        </div>
+      </div>
+      {% include "atoms/button.html" with href="https://wa.me/573133053895?text=Hola%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n" label="Escribir por WhatsApp" variant="primary" %}
+    </div>
+    {% include "atoms/image_placeholder.html" with height_class="h-[320px]" label="mapa de ubicación en Cúcuta" %}
+  </div>
+</section>
