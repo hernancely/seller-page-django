@@ -1,3 +1,5 @@
+from django.contrib import admin
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from catalog.models import CategoriaRepuesto, Motocarro, Repuesto, Spec
@@ -33,3 +35,17 @@ class SeedDataTest(TestCase):
         self.assertEqual(CategoriaRepuesto.objects.count(), 4)
         self.assertEqual(Repuesto.objects.count(), 4)
         self.assertTrue(Repuesto.objects.filter(slug="motor", categoria__slug="motor").exists())
+
+
+class AdminRegistrationTest(TestCase):
+    def test_models_registered(self):
+        self.assertIn(Motocarro, admin.site._registry)
+        self.assertIn(CategoriaRepuesto, admin.site._registry)
+        self.assertIn(Repuesto, admin.site._registry)
+
+    def test_motocarro_changelist_loads(self):
+        User = get_user_model()
+        user = User.objects.create_superuser("admin", "admin@example.com", "adminpass123")
+        self.client.force_login(user)
+        response = self.client.get("/admin/catalog/motocarro/")
+        self.assertEqual(response.status_code, 200)
