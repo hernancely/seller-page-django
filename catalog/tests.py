@@ -77,3 +77,29 @@ class LandingViewTest(TestCase):
         self.assertContains(response, "MTC 300")
         self.assertContains(response, "600 kg")
         self.assertContains(response, "Carga liviana")
+
+
+class PartsFilterViewTest(TestCase):
+    def test_no_filter_returns_all_repuestos(self):
+        response = self.client.get(reverse("catalog:parts_filter"))
+        self.assertContains(response, "Motor")
+        self.assertContains(response, "Frenos y suspensión")
+        self.assertContains(response, "Eléctricos")
+        self.assertContains(response, "Carrocería y cabinas")
+
+    def test_filter_by_categoria_returns_only_matching(self):
+        response = self.client.get(reverse("catalog:parts_filter"), {"categoria": "motor"})
+        self.assertContains(response, "Pistones, cilindros")
+        self.assertNotContains(response, "Baterías, luces, arranque")
+
+    def test_filter_by_unknown_categoria_returns_empty_state(self):
+        response = self.client.get(reverse("catalog:parts_filter"), {"categoria": "no-existe"})
+        self.assertContains(response, "No hay repuestos en esta categoría")
+
+
+class LandingPartsGridTest(TestCase):
+    def test_landing_shows_filter_pills_and_swap_target(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, "hx-get")
+        self.assertContains(response, 'id="parts-grid"')
+        self.assertContains(response, "Consultar disponibilidad de repuesto")

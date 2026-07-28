@@ -1,6 +1,7 @@
-from django.views.generic import TemplateView
+from django.shortcuts import render
+from django.views.generic import TemplateView, View
 
-from .models import Motocarro
+from .models import CategoriaRepuesto, Motocarro, Repuesto
 
 
 class LandingView(TemplateView):
@@ -9,4 +10,24 @@ class LandingView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["motocarros"] = Motocarro.objects.prefetch_related("specs")
+        context["categorias"] = CategoriaRepuesto.objects.all()
+        context["repuestos"] = Repuesto.objects.select_related("categoria")
+        context["categoria_activa"] = None
         return context
+
+
+class PartsFilterView(View):
+    def get(self, request):
+        categoria_slug = request.GET.get("categoria") or None
+        repuestos = Repuesto.objects.select_related("categoria")
+        if categoria_slug:
+            repuestos = repuestos.filter(categoria__slug=categoria_slug)
+        return render(
+            request,
+            "organisms/parts_grid.html",
+            {
+                "repuestos": repuestos,
+                "categorias": CategoriaRepuesto.objects.all(),
+                "categoria_activa": categoria_slug,
+            },
+        )

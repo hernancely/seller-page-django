@@ -1,0 +1,15 @@
+<div id="parts-grid">
+  <div class="flex gap-3 flex-wrap justify-center mb-10">
+    <button type="button" hx-get="{% url 'catalog:parts_filter' %}" hx-target="#parts-grid" hx-swap="outerHTML" class="{% if not categoria_activa %}bg-nc-charcoal text-white{% else %}bg-white text-nc-charcoal border border-nc-border{% endif %} font-semibold text-sm px-5 py-2 rounded-full">Todos</button>
+    {% for c in categorias %}
+    <button type="button" hx-get="{% url 'catalog:parts_filter' %}?categoria={{ c.slug }}" hx-target="#parts-grid" hx-swap="outerHTML" class="{% if categoria_activa == c.slug %}bg-nc-charcoal text-white{% else %}bg-white text-nc-charcoal border border-nc-border{% endif %} font-semibold text-sm px-5 py-2 rounded-full">{{ c.nombre }}</button>
+    {% endfor %}
+  </div>
+  <div class="grid grid-cols-2 nc:grid-cols-4 gap-6">
+    {% for r in repuestos %}
+    {% include "molecules/part_card.html" with r=r %}
+    {% empty %}
+    <p class="col-span-full text-center text-nc-text-soft">No hay repuestos en esta categoría.</p>
+    {% endfor %}
+  </div>
+</div>
