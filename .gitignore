@@ -6,4 +6,6 @@ db.sqlite3
 node_modules/
 static/css/style.css
 media/
+staticfiles/
+.env
 .DS_Store
