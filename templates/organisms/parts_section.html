@@ -1,3 +1,4 @@
+{% load catalog_extras %}
 <section id="repuestos" class="px-12 py-24 max-w-[1280px] mx-auto">
   <div class="text-center mb-14">
     <div class="text-nc-orange-dark font-bold text-[15px] tracking-[2px] uppercase mb-3">Repuestos</div>
@@ -6,6 +7,6 @@
   </div>
   {% include "organisms/parts_grid.html" with repuestos=repuestos categorias=categorias categoria_activa=categoria_activa %}
   <div class="text-center mt-10">
-    {% include "atoms/button.html" with href="https://wa.me/573133053895?text=Hola%2C%20necesito%20un%20repuesto" label="Consultar disponibilidad de repuesto" variant="dark" %}
+    {% include "atoms/button.html" with href=site_config.whatsapp_numero|whatsapp_url:"Hola, necesito un repuesto" label="Consultar disponibilidad de repuesto" variant="dark" %}
   </div>
 </section>

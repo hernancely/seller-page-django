@@ -67,6 +67,17 @@ class Repuesto(models.Model):
 
 
 class SiteConfig(models.Model):
+    whatsapp_numero = models.CharField(
+        max_length=20,
+        default="573133053895",
+        help_text="Número de WhatsApp con indicativo de país, solo dígitos (ej. 573133053895).",
+    )
+    gtm_id = models.CharField(
+        max_length=20,
+        blank=True,
+        default="GTM-KHN9NB6H",
+        help_text="ID del contenedor de Google Tag Manager (ej. GTM-XXXXXXX). Déjalo vacío para desactivarlo.",
+    )
     hero_imagen = models.ImageField(upload_to="site/", null=True, blank=True)
     nosotros_imagen = models.ImageField(upload_to="site/", null=True, blank=True)
     mapa_imagen = models.ImageField(upload_to="site/", null=True, blank=True)

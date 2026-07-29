@@ -1,9 +1,10 @@
+{% load catalog_extras %}
 <section id="financiacion" class="bg-nc-orange px-12 py-20">
   <div class="max-w-[1280px] mx-auto grid grid-cols-1 nc:grid-cols-2 gap-12 items-center">
     <div>
       {% include "molecules/section_heading.html" with variant="financiacion" eyebrow="Financiación" title="Estrena tu motocarro sin pagarlo todo de contado" %}
       <p class="text-nc-orange-text-onbrand text-[17px] leading-[1.6] mb-7">Te asesoramos para encontrar el plan de crédito que se ajuste a tu negocio, con trámite rápido y respaldo directo de Norcargueros.</p>
-      {% include "atoms/button.html" with href="https://wa.me/573133053895?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20financiaci%C3%B3n" label="Solicitar información" variant="dark" %}
+      {% include "atoms/button.html" with href=site_config.whatsapp_numero|whatsapp_url:"Hola, quiero información sobre financiación" label="Solicitar información" variant="dark" %}
     </div>
     <div class="flex flex-col gap-4">
       {% for b in beneficios %}

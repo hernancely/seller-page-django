@@ -38,6 +38,20 @@ class SiteConfigModelTest(TestCase):
             config.mapa_imagen_url, "https://picsum.photos/seed/norcargueros-mapa/900/640"
         )
 
+    def test_whatsapp_numero_defaults_to_current_number(self):
+        config = SiteConfig.objects.create()
+        self.assertEqual(config.whatsapp_numero, "573133053895")
+
+
+class WhatsappUrlFilterTest(TestCase):
+    def test_builds_encoded_wa_me_link(self):
+        from catalog.templatetags.catalog_extras import whatsapp_url
+
+        self.assertEqual(
+            whatsapp_url("573133053895", "Hola, quiero información sobre motocarros"),
+            "https://wa.me/573133053895?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20motocarros",
+        )
+
 
 class SeedDataTest(TestCase):
     def test_three_motocarros_seeded_with_specs(self):
@@ -87,6 +101,23 @@ class LandingViewTest(TestCase):
         self.assertContains(response, "NORCARGUEROS")
         self.assertContains(response, "https://wa.me/573133053895")
 
+    def test_whatsapp_number_is_editable_from_site_config(self):
+        SiteConfig.objects.update(whatsapp_numero="573000000000")
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, "https://wa.me/573000000000")
+        self.assertNotContains(response, "573133053895")
+
+    def test_gtm_container_is_rendered(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, "GTM-KHN9NB6H")
+        self.assertContains(response, "googletagmanager.com/gtm.js")
+        self.assertContains(response, "googletagmanager.com/ns.html")
+
+    def test_gtm_is_omitted_when_disabled_in_site_config(self):
+        SiteConfig.objects.update(gtm_id="")
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertNotContains(response, "googletagmanager.com")
+
     def test_hero_shows_headline_and_ctas(self):
         response = self.client.get(reverse("catalog:landing"))
         self.assertContains(response, "FUERZA PARA")
@@ -110,7 +141,7 @@ class LandingViewTest(TestCase):
     def test_about_and_contact_content(self):
         response = self.client.get(reverse("catalog:landing"))
         self.assertContains(response, "Trabajamos donde tú trabajas")
-        self.assertContains(response, "313 305 3895")
+        self.assertContains(response, "573133053895")
         self.assertContains(response, "Cúcuta, Norte de Santander")
 
     def test_contact_section_has_no_form(self):
