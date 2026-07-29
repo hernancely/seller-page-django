@@ -35,9 +35,16 @@ ALLOWED_HOSTS = [
     if h.strip()
 ]
 
-# Cookies only travel encrypted once DEBUG is off. SECURE_SSL_REDIRECT/HSTS
-# are left to whatever reverse proxy terminates TLS in front of this
-# container, since that's not part of this repo's setup.
+# Trust HTTPS scheme forwarded by whatever reverse proxy/tunnel terminates
+# TLS in front of this container (e.g. Cloudflare Tunnel), otherwise Django
+# thinks every request is plain HTTP and CSRF/cookie checks fail.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+CSRF_TRUSTED_ORIGINS = [
+    f"https://{h}" for h in ALLOWED_HOSTS if h not in ("localhost", "127.0.0.1")
+]
+
+# Cookies only travel encrypted once DEBUG is off.
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
