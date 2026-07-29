@@ -1,8 +1,7 @@
 {
-  "name": "Norcargueros",
+  "name": "norcargueros",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
     "build": "tailwindcss -i ./static/src/input.css -o ./static/css/style.css --minify",
     "dev": "tailwindcss -i ./static/src/input.css -o ./static/css/style.css --watch"
@@ -10,13 +9,6 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "^11.10.0",
-      "onFail": "download"
-    }
-  },
   "type": "module",
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
