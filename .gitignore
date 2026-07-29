@@ -9,3 +9,6 @@ media/
 staticfiles/
 .env
 .DS_Store
+audit/
+render.err
+render.json
