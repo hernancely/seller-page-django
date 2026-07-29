@@ -48,6 +48,12 @@ CSRF_TRUSTED_ORIGINS = [
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
+# Force HTTPS and tell browsers to remember it, but only once DEBUG is off —
+# forcing this locally would break plain-http runserver development.
+SECURE_SSL_REDIRECT = not DEBUG
+SECURE_HSTS_SECONDS = 0 if DEBUG else 3600
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
+
 
 # Application definition
 
@@ -144,6 +150,7 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     ("css", BASE_DIR / "static" / "css"),
     ("js", BASE_DIR / "static" / "js"),
+    ("img", BASE_DIR / "static" / "img"),
 ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 

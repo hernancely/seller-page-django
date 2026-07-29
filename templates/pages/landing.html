@@ -1,33 +1,62 @@
 {% extends "templates/base.html" %}
+{% load catalog_extras l10n %}
 {% block title %}Norcargueros | Motocarros y Repuestos en Cúcuta, Norte de Santander{% endblock %}
 {% block meta %}
 <meta name="description" content="Venta de motocarros de carga y repuestos originales en Cúcuta, Norte de Santander. Financiación, soporte técnico y respaldo directo de Norcargueros.">
 <meta name="keywords" content="motocarros Cúcuta, motocargueros Norte de Santander, repuestos motocarro, venta motocarros Colombia, motocarro de carga Cúcuta">
-<link rel="canonical" href="https://norcargueros.com/">
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
 <meta property="og:type" content="business.business">
 <meta property="og:title" content="Norcargueros | Motocarros y Repuestos en Cúcuta">
 <meta property="og:description" content="Motocarros de trabajo resistentes y repuestos originales en Cúcuta. Financiación y respaldo técnico incluidos.">
 <meta property="og:locale" content="es_CO">
+{% if site_config.hero_imagen_url %}
+<meta property="og:image" content="{% absolute_url site_config.hero_imagen_url %}">
+<meta name="twitter:image" content="{% absolute_url site_config.hero_imagen_url %}">
+{% endif %}
 <meta name="twitter:card" content="summary_large_image">
 {% endblock %}
 {% block structured_data %}
+{% localize off %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "AutoDealer",
   "name": "Norcargueros",
   "description": "Venta de motocarros de carga y repuestos originales en Cúcuta, Norte de Santander.",
+  "url": "{{ request.scheme }}://{{ request.get_host }}{{ request.path }}",
+  {% if site_config.hero_imagen_url %}"image": "{% absolute_url site_config.hero_imagen_url %}",{% endif %}
   "areaServed": ["Cúcuta", "Norte de Santander", "Colombia"],
   "address": {
     "@type": "PostalAddress",
+    "streetAddress": "{{ site_config.direccion }}",
     "addressLocality": "Cúcuta",
     "addressRegion": "Norte de Santander",
     "addressCountry": "CO"
   },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": {{ site_config.mapa_lat }},
+    "longitude": {{ site_config.mapa_lng }}
+  },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "{{ site_config.horario_semana_apertura|time:"H:i" }}",
+      "closes": "{{ site_config.horario_semana_cierre|time:"H:i" }}"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Saturday"],
+      "opens": "{{ site_config.horario_sabado_apertura|time:"H:i" }}",
+      "closes": "{{ site_config.horario_sabado_cierre|time:"H:i" }}"
+    }
+  ],
   "telephone": "+{{ site_config.whatsapp_numero }}",
   "priceRange": "$$"
 }
 </script>
+{% endlocalize %}
 {% endblock %}
 {% block content %}
 <div class="w-full overflow-x-clip">

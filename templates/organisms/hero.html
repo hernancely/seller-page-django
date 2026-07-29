@@ -9,7 +9,7 @@
       {% include "atoms/button.html" with href=site_config.whatsapp_numero|whatsapp_url:"Hola, quiero cotizar un motocarro" label="Cotizar por WhatsApp" variant="outline" %}
     </div>
   </div>
-  {% if site_config %}
+  {% if site_config.hero_imagen_url %}
   <img src="{{ site_config.hero_imagen_url }}" alt="Motocarro de carga Norcarguero en uso en Cúcuta" class="h-[420px] w-full rounded-lg object-cover" loading="lazy">
   {% else %}
   {% include "atoms/image_placeholder.html" with height_class="h-[420px]" label="foto de motocarro en uso" %}

@@ -1,3 +1,6 @@
+from datetime import time
+from decimal import Decimal
+
 from django.db import models
 
 
@@ -19,7 +22,7 @@ class Motocarro(models.Model):
     def imagen_url(self):
         if self.imagen:
             return self.imagen.url
-        return f"https://picsum.photos/seed/{self.slug}/640/440"
+        return None
 
 
 class Spec(models.Model):
@@ -63,7 +66,7 @@ class Repuesto(models.Model):
     def imagen_url(self):
         if self.imagen:
             return self.imagen.url
-        return f"https://picsum.photos/seed/{self.slug}/400/320"
+        return None
 
 
 class SiteConfig(models.Model):
@@ -80,7 +83,37 @@ class SiteConfig(models.Model):
     )
     hero_imagen = models.ImageField(upload_to="site/", null=True, blank=True)
     nosotros_imagen = models.ImageField(upload_to="site/", null=True, blank=True)
-    mapa_imagen = models.ImageField(upload_to="site/", null=True, blank=True)
+
+    direccion = models.CharField(
+        max_length=200,
+        blank=True,
+        default="Calle 7, Barrio Latino, Cúcuta",
+        help_text="Dirección visible en el sitio y en los datos estructurados (schema.org).",
+    )
+    mapa_lat = models.DecimalField(
+        max_digits=9,
+        decimal_places=7,
+        default=Decimal("7.8907846"),
+        help_text="Latitud del punto en Google Maps.",
+    )
+    mapa_lng = models.DecimalField(
+        max_digits=10,
+        decimal_places=7,
+        default=Decimal("-72.4999071"),
+        help_text="Longitud del punto en Google Maps.",
+    )
+    horario_semana_apertura = models.TimeField(
+        default=time(8, 0), help_text="Hora de apertura, lunes a viernes."
+    )
+    horario_semana_cierre = models.TimeField(
+        default=time(18, 0), help_text="Hora de cierre, lunes a viernes."
+    )
+    horario_sabado_apertura = models.TimeField(
+        default=time(8, 0), help_text="Hora de apertura los sábados."
+    )
+    horario_sabado_cierre = models.TimeField(
+        default=time(14, 0), help_text="Hora de cierre los sábados."
+    )
 
     class Meta:
         verbose_name = "Configuración del sitio"
@@ -93,16 +126,18 @@ class SiteConfig(models.Model):
     def hero_imagen_url(self):
         if self.hero_imagen:
             return self.hero_imagen.url
-        return "https://picsum.photos/seed/norcargueros-hero/1200/840"
+        return None
 
     @property
     def nosotros_imagen_url(self):
         if self.nosotros_imagen:
             return self.nosotros_imagen.url
-        return "https://picsum.photos/seed/norcargueros-nosotros/900/800"
+        return None
 
     @property
-    def mapa_imagen_url(self):
-        if self.mapa_imagen:
-            return self.mapa_imagen.url
-        return "https://picsum.photos/seed/norcargueros-mapa/900/640"
+    def mapa_embed_url(self):
+        return f"https://maps.google.com/maps?q={self.mapa_lat},{self.mapa_lng}&z=16&output=embed"
+
+    @property
+    def mapa_link_url(self):
+        return f"https://www.google.com/maps?q={self.mapa_lat},{self.mapa_lng}"

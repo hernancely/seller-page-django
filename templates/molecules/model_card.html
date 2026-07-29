@@ -1,5 +1,9 @@
 <div class="bg-white border border-nc-border rounded-lg overflow-hidden flex flex-col">
+  {% if m.imagen_url %}
   <img src="{{ m.imagen_url }}" alt="Motocarro {{ m.nombre }} en Cúcuta, Norte de Santander" class="h-[220px] w-full object-cover" loading="lazy">
+  {% else %}
+  {% include "atoms/image_placeholder.html" with height_class="h-[220px]" radius_class="rounded-none" label="foto del motocarro" %}
+  {% endif %}
   <div class="p-6 flex flex-col gap-3 flex-1">
     <div class="font-display font-extrabold text-[28px]">{{ m.nombre }}</div>
     <div class="text-nc-text-soft text-[15px] leading-normal">{{ m.descripcion }}</div>

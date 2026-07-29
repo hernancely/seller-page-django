@@ -1,5 +1,5 @@
 <section id="nosotros" class="px-12 py-24 max-w-[1280px] mx-auto grid grid-cols-1 nc:grid-cols-2 gap-14 items-center">
-  {% if site_config %}
+  {% if site_config.nosotros_imagen_url %}
   <img src="{{ site_config.nosotros_imagen_url }}" alt="Equipo Norcargueros en su local de Cúcuta" class="h-[400px] w-full rounded-lg object-cover" loading="lazy">
   {% else %}
   {% include "atoms/image_placeholder.html" with height_class="h-[400px]" label="foto del equipo o local" %}

@@ -1,5 +1,9 @@
 <div class="bg-white border border-nc-border rounded-lg overflow-hidden">
+  {% if r.imagen_url %}
   <img src="{{ r.imagen_url }}" alt="Repuesto {{ r.nombre }} para motocarro Norcarguero" class="h-[160px] w-full object-cover" loading="lazy">
+  {% else %}
+  {% include "atoms/image_placeholder.html" with height_class="h-[160px]" radius_class="rounded-none" label="foto del repuesto" %}
+  {% endif %}
   <div class="p-4.5">
     <div class="font-bold text-[17px] mb-1">{{ r.nombre }}</div>
     <div class="text-nc-text-softer text-sm">{{ r.descripcion }}</div>

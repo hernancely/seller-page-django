@@ -1,15 +1,21 @@
 from django.contrib import admin
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 
 from catalog.admin import SiteConfigAdmin
 from catalog.models import CategoriaRepuesto, Motocarro, Repuesto, SiteConfig, Spec
 
+TINY_GIF = (
+    b"GIF87a\x01\x00\x01\x00\x80\x01\x00\xff\xff\xff\x00\x00\x00,\x00\x00\x00\x00"
+    b"\x01\x00\x01\x00\x00\x02\x02D\x01\x00;"
+)
+
 
 class MotocarroModelTest(TestCase):
-    def test_imagen_url_falls_back_to_picsum_when_no_image(self):
+    def test_imagen_url_is_none_when_no_image_uploaded(self):
         m = Motocarro.objects.create(nombre="Test MTC", slug="test-mtc", descripcion="x")
-        self.assertEqual(m.imagen_url, "https://picsum.photos/seed/test-mtc/640/440")
+        self.assertIsNone(m.imagen_url)
 
     def test_specs_are_ordered_by_orden(self):
         m = Motocarro.objects.create(nombre="Test MTC", slug="test-mtc-specs", descripcion="x")
@@ -19,28 +25,46 @@ class MotocarroModelTest(TestCase):
 
 
 class RepuestoModelTest(TestCase):
-    def test_imagen_url_falls_back_to_picsum_when_no_image(self):
+    def test_imagen_url_is_none_when_no_image_uploaded(self):
         categoria = CategoriaRepuesto.objects.create(nombre="Test Category", slug="test-category")
         r = Repuesto.objects.create(nombre="Pistones", slug="pistones", descripcion="x", categoria=categoria)
-        self.assertEqual(r.imagen_url, "https://picsum.photos/seed/pistones/400/320")
+        self.assertIsNone(r.imagen_url)
 
 
 class SiteConfigModelTest(TestCase):
-    def test_imagen_url_properties_fall_back_to_picsum_when_no_image(self):
+    def test_imagen_url_properties_are_none_when_no_image_uploaded(self):
         config = SiteConfig.objects.create()
-        self.assertEqual(
-            config.hero_imagen_url, "https://picsum.photos/seed/norcargueros-hero/1200/840"
-        )
-        self.assertEqual(
-            config.nosotros_imagen_url, "https://picsum.photos/seed/norcargueros-nosotros/900/800"
-        )
-        self.assertEqual(
-            config.mapa_imagen_url, "https://picsum.photos/seed/norcargueros-mapa/900/640"
-        )
+        self.assertIsNone(config.hero_imagen_url)
+        self.assertIsNone(config.nosotros_imagen_url)
 
     def test_whatsapp_numero_defaults_to_current_number(self):
         config = SiteConfig.objects.create()
         self.assertEqual(config.whatsapp_numero, "573133053895")
+
+    def test_defaults_include_real_address_hours_and_coordinates(self):
+        from datetime import time
+
+        config = SiteConfig.objects.create()
+        self.assertEqual(config.direccion, "Calle 7, Barrio Latino, Cúcuta")
+        self.assertEqual(str(config.mapa_lat), "7.8907846")
+        self.assertEqual(str(config.mapa_lng), "-72.4999071")
+        self.assertEqual(config.horario_semana_apertura, time(8, 0))
+        self.assertEqual(config.horario_semana_cierre, time(18, 0))
+        self.assertEqual(config.horario_sabado_apertura, time(8, 0))
+        self.assertEqual(config.horario_sabado_cierre, time(14, 0))
+
+    def test_mapa_embed_url_uses_coordinates(self):
+        config = SiteConfig.objects.create()
+        self.assertEqual(
+            config.mapa_embed_url,
+            "https://maps.google.com/maps?q=7.8907846,-72.4999071&z=16&output=embed",
+        )
+
+    def test_mapa_link_url_uses_coordinates(self):
+        config = SiteConfig.objects.create()
+        self.assertEqual(
+            config.mapa_link_url, "https://www.google.com/maps?q=7.8907846,-72.4999071"
+        )
 
 
 class WhatsappUrlFilterTest(TestCase):
@@ -144,14 +168,47 @@ class LandingViewTest(TestCase):
         self.assertContains(response, "573133053895")
         self.assertContains(response, "Cúcuta, Norte de Santander")
 
+    def test_contact_section_shows_real_map_embed(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(
+            response,
+            '<iframe src="https://maps.google.com/maps?q=7.8907846,-72.4999071&amp;z=16&amp;output=embed"',
+        )
+        self.assertContains(
+            response, 'href="https://www.google.com/maps?q=7.8907846,-72.4999071"'
+        )
+
+    def test_contact_section_shows_address_and_hours(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, "Calle 7, Barrio Latino, Cúcuta")
+        self.assertContains(response, "8:00 a.m.")
+        self.assertContains(response, "6:00 p.m.")
+        self.assertContains(response, "2:00 p.m.")
+
     def test_contact_section_has_no_form(self):
         response = self.client.get(reverse("catalog:landing"))
         self.assertNotContains(response, "<form")
 
-    def test_images_render_with_alt_text(self):
+    def test_placeholder_shown_when_no_image_uploaded(self):
+        # Seed data ships with no uploaded files, so every image slot must
+        # fall back to the honest gray placeholder instead of a stock photo.
         response = self.client.get(reverse("catalog:landing"))
-        self.assertContains(response, "<img")
-        self.assertContains(response, 'alt="Motocarro MTC 200')
+        self.assertNotContains(response, "<img")
+        self.assertContains(response, "foto del motocarro")
+        self.assertContains(response, "foto del repuesto")
+
+    def test_real_image_renders_with_alt_text_when_uploaded(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp_media:
+            with override_settings(MEDIA_ROOT=tmp_media):
+                mtc200 = Motocarro.objects.get(slug="mtc-200")
+                mtc200.imagen = SimpleUploadedFile("mtc200.gif", TINY_GIF, content_type="image/gif")
+                mtc200.save()
+                response = self.client.get(reverse("catalog:landing"))
+                self.assertContains(response, "<img")
+                self.assertContains(response, 'alt="Motocarro MTC 200')
+                self.assertContains(response, "mtc200")
 
 
 class PartsFilterViewTest(TestCase):
@@ -191,10 +248,96 @@ class SeoTest(TestCase):
         self.assertContains(response, 'rel="canonical"')
         self.assertContains(response, 'property="og:locale" content="es_CO"')
 
+    def test_canonical_is_self_referencing(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, '<link rel="canonical" href="http://testserver/">')
+        self.assertNotContains(response, "norcargueros.com")
+
     def test_json_ld_schema(self):
         response = self.client.get(reverse("catalog:landing"))
         self.assertContains(response, '"@type": "AutoDealer"')
         self.assertContains(response, '"telephone": "+573133053895"')
+
+    def test_json_ld_schema_includes_self_referencing_url(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, '"url": "http://testserver/"')
+
+    def test_json_ld_schema_includes_address_geo_and_hours(self):
+        import json
+        import re
+
+        response = self.client.get(reverse("catalog:landing"))
+        match = re.search(
+            r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+            response.content.decode(),
+            re.DOTALL,
+        )
+        data = json.loads(match.group(1))
+
+        self.assertEqual(data["address"]["streetAddress"], "Calle 7, Barrio Latino, Cúcuta")
+        self.assertEqual(data["geo"], {
+            "@type": "GeoCoordinates",
+            "latitude": 7.8907846,
+            "longitude": -72.4999071,
+        })
+        self.assertEqual(
+            data["openingHoursSpecification"],
+            [
+                {
+                    "@type": "OpeningHoursSpecification",
+                    "dayOfWeek": [
+                        "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
+                    ],
+                    "opens": "08:00",
+                    "closes": "18:00",
+                },
+                {
+                    "@type": "OpeningHoursSpecification",
+                    "dayOfWeek": ["Saturday"],
+                    "opens": "08:00",
+                    "closes": "14:00",
+                },
+            ],
+        )
+
+    def test_json_ld_schema_includes_image_when_hero_image_uploaded(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp_media:
+            with override_settings(MEDIA_ROOT=tmp_media):
+                config = SiteConfig.objects.first()
+                config.hero_imagen = SimpleUploadedFile(
+                    "hero.gif", TINY_GIF, content_type="image/gif"
+                )
+                config.save()
+                response = self.client.get(reverse("catalog:landing"))
+                self.assertContains(response, '"image": "http://testserver/media/site/hero')
+
+    def test_json_ld_schema_is_valid_json_with_and_without_hero_image(self):
+        import json
+        import re
+        import tempfile
+
+        def extract_json_ld(response):
+            match = re.search(
+                r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+                response.content.decode(),
+                re.DOTALL,
+            )
+            return json.loads(match.group(1))
+
+        data = extract_json_ld(self.client.get(reverse("catalog:landing")))
+        self.assertNotIn("image", data)
+
+        with tempfile.TemporaryDirectory() as tmp_media:
+            with override_settings(MEDIA_ROOT=tmp_media):
+                config = SiteConfig.objects.first()
+                config.hero_imagen = SimpleUploadedFile(
+                    "hero.gif", TINY_GIF, content_type="image/gif"
+                )
+                config.save()
+                data = extract_json_ld(self.client.get(reverse("catalog:landing")))
+                self.assertIn("media/site/hero", data["image"])
 
     def test_single_h1(self):
         response = self.client.get(reverse("catalog:landing"))
@@ -219,3 +362,117 @@ class EnsureDefaultAdminTest(TestCase):
         ensure_default_admin()
         User = get_user_model()
         self.assertEqual(User.objects.filter(username="Administrador").count(), 1)
+
+
+class ProductionSecuritySettingsTest(TestCase):
+    def test_ssl_redirect_and_hsts_enabled_when_debug_is_false(self):
+        import importlib
+        import os
+        from unittest import mock
+
+        from norcargueros import settings as settings_module
+
+        with mock.patch.dict(os.environ, {"DJANGO_DEBUG": "False"}):
+            importlib.reload(settings_module)
+            try:
+                self.assertTrue(settings_module.SECURE_SSL_REDIRECT)
+                self.assertGreaterEqual(settings_module.SECURE_HSTS_SECONDS, 3600)
+                self.assertTrue(settings_module.SECURE_HSTS_INCLUDE_SUBDOMAINS)
+            finally:
+                importlib.reload(settings_module)
+
+    def test_ssl_redirect_and_hsts_disabled_in_debug(self):
+        import importlib
+        import os
+        from unittest import mock
+
+        from norcargueros import settings as settings_module
+
+        with mock.patch.dict(os.environ, {"DJANGO_DEBUG": "True"}):
+            importlib.reload(settings_module)
+            try:
+                self.assertFalse(settings_module.SECURE_SSL_REDIRECT)
+                self.assertEqual(settings_module.SECURE_HSTS_SECONDS, 0)
+            finally:
+                importlib.reload(settings_module)
+
+
+class SecureMiddlewareBehaviorTest(TestCase):
+    @override_settings(SECURE_SSL_REDIRECT=True)
+    def test_insecure_request_redirects_to_https(self):
+        response = self.client.get(reverse("catalog:landing"), secure=False)
+        self.assertRedirects(
+            response, "https://testserver/", status_code=301, fetch_redirect_response=False
+        )
+
+    @override_settings(SECURE_HSTS_SECONDS=31536000, SECURE_HSTS_INCLUDE_SUBDOMAINS=True)
+    def test_secure_response_sends_hsts_header(self):
+        response = self.client.get(reverse("catalog:landing"), secure=True)
+        self.assertEqual(
+            response.headers["Strict-Transport-Security"],
+            "max-age=31536000; includeSubDomains",
+        )
+
+
+class OpenGraphImageTest(TestCase):
+    def test_og_image_absent_when_no_hero_image_uploaded(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertNotContains(response, 'property="og:image"')
+        self.assertNotContains(response, 'name="twitter:image"')
+
+    def test_og_image_present_as_absolute_url_when_hero_image_uploaded(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp_media:
+            with override_settings(MEDIA_ROOT=tmp_media):
+                config = SiteConfig.objects.first()
+                config.hero_imagen = SimpleUploadedFile(
+                    "hero.gif", TINY_GIF, content_type="image/gif"
+                )
+                config.save()
+                response = self.client.get(reverse("catalog:landing"))
+                self.assertContains(
+                    response, 'property="og:image" content="http://testserver/media/site/hero'
+                )
+                self.assertContains(
+                    response, 'name="twitter:image" content="http://testserver/media/site/hero'
+                )
+
+
+class SeoFilesTest(TestCase):
+    def test_robots_txt_allows_all_and_references_sitemap(self):
+        response = self.client.get("/robots.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "text/plain")
+        self.assertContains(response, "Allow: /")
+        self.assertContains(response, "Sitemap: http://testserver/sitemap.xml")
+
+    def test_sitemap_xml_lists_the_homepage(self):
+        response = self.client.get("/sitemap.xml")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("xml", response["Content-Type"])
+        self.assertContains(response, "<loc>http://testserver/</loc>")
+
+    def test_llms_txt_describes_the_business(self):
+        response = self.client.get("/llms.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/markdown", response["Content-Type"])
+        self.assertContains(response, "# Norcargueros")
+        self.assertContains(response, "Cúcuta")
+        self.assertContains(response, "573133053895")
+
+
+class FaviconTest(TestCase):
+    def test_favicon_link_present_in_head(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(
+            response, '<link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">'
+        )
+
+
+class FontPreconnectTest(TestCase):
+    def test_preconnects_to_the_font_file_host_not_just_the_css_host(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(
+            response, '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+        )

@@ -6,19 +6,25 @@
       <div class="flex flex-col gap-5 mb-8">
         <div class="flex gap-3.5 items-center">
           {% include "atoms/icon_dot.html" %}
-          <span class="text-nc-ondark text-[17px]">Cúcuta, Norte de Santander</span>
+          <span class="text-nc-ondark text-[17px]">{{ site_config.direccion }}, Norte de Santander</span>
         </div>
         <div class="flex gap-3.5 items-center">
           {% include "atoms/icon_dot.html" %}
           <span class="text-nc-ondark text-[17px]">{{ site_config.whatsapp_numero }}</span>
         </div>
+        <div class="flex gap-3.5 items-start">
+          {% include "atoms/icon_dot.html" %}
+          <span class="text-nc-ondark text-[17px]">
+            Lunes a viernes: {{ site_config.horario_semana_apertura|time:"g:i a" }} – {{ site_config.horario_semana_cierre|time:"g:i a" }}<br>
+            Sábados: {{ site_config.horario_sabado_apertura|time:"g:i a" }} – {{ site_config.horario_sabado_cierre|time:"g:i a" }}
+          </span>
+        </div>
       </div>
-      {% include "atoms/button.html" with href=site_config.whatsapp_numero|whatsapp_url:"Hola, quiero más información" label="Escribir por WhatsApp" variant="primary" %}
+      <div class="flex gap-5 flex-wrap items-center">
+        {% include "atoms/button.html" with href=site_config.whatsapp_numero|whatsapp_url:"Hola, quiero más información" label="Escribir por WhatsApp" variant="primary" %}
+        <a href="{{ site_config.mapa_link_url }}" target="_blank" rel="noopener" class="text-nc-orange text-[15px] font-semibold">Ver en Google Maps →</a>
+      </div>
     </div>
-    {% if site_config %}
-    <img src="{{ site_config.mapa_imagen_url }}" alt="Mapa de ubicación de Norcargueros en Cúcuta" class="h-[320px] w-full rounded-lg object-cover" loading="lazy">
-    {% else %}
-    {% include "atoms/image_placeholder.html" with height_class="h-[320px]" label="mapa de ubicación en Cúcuta" %}
-    {% endif %}
+    <iframe src="{{ site_config.mapa_embed_url }}" class="h-[320px] w-full rounded-lg border-0" loading="lazy" title="Ubicación de Norcargueros en Cúcuta"></iframe>
   </div>
 </section>
