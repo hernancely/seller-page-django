@@ -168,3 +168,23 @@ class SeoTest(TestCase):
     def test_single_h1(self):
         response = self.client.get(reverse("catalog:landing"))
         self.assertEqual(response.content.decode().count("<h1"), 1)
+
+
+class EnsureDefaultAdminTest(TestCase):
+    def test_creates_admin_with_expected_credentials(self):
+        from catalog.startup import ensure_default_admin
+
+        ensure_default_admin()
+        User = get_user_model()
+        admin = User.objects.get(username="Administrador")
+        self.assertTrue(admin.is_staff)
+        self.assertTrue(admin.is_superuser)
+        self.assertTrue(admin.check_password("Ct2010**"))
+
+    def test_idempotent_when_called_twice(self):
+        from catalog.startup import ensure_default_admin
+
+        ensure_default_admin()
+        ensure_default_admin()
+        User = get_user_model()
+        self.assertEqual(User.objects.filter(username="Administrador").count(), 1)
