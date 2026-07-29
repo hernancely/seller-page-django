@@ -16,12 +16,17 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.conf import settings
-from django.conf.urls.static import static
 from django.urls import include, path
+from django.views.static import serve
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("catalog.urls")),
 ]
 
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# django.conf.urls.static.static() is a no-op once DEBUG=False, but this
+# deployment has no nginx/S3 in front of it serving uploaded media — the
+# tunnel/gunicorn is it — so serve MEDIA_ROOT directly regardless of DEBUG.
+urlpatterns += [
+    path("media/<path:path>", serve, {"document_root": settings.MEDIA_ROOT}),
+]
