@@ -8,5 +8,9 @@
       {% include "atoms/button.html" with href="https://wa.me/573133053895?text=Hola%2C%20quiero%20cotizar%20un%20motocarro" label="Cotizar por WhatsApp" variant="outline" %}
     </div>
   </div>
+  {% if site_config %}
+  <img src="{{ site_config.hero_imagen_url }}" alt="Motocarro de carga Norcarguero en uso en Cúcuta" class="h-[420px] w-full rounded-lg object-cover" loading="lazy">
+  {% else %}
   {% include "atoms/image_placeholder.html" with height_class="h-[420px]" label="foto de motocarro en uso" %}
+  {% endif %}
 </section>

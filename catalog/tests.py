@@ -2,7 +2,8 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from catalog.models import CategoriaRepuesto, Motocarro, Repuesto, Spec
+from catalog.admin import SiteConfigAdmin
+from catalog.models import CategoriaRepuesto, Motocarro, Repuesto, SiteConfig, Spec
 
 
 class MotocarroModelTest(TestCase):
@@ -24,6 +25,20 @@ class RepuestoModelTest(TestCase):
         self.assertEqual(r.imagen_url, "https://picsum.photos/seed/pistones/400/320")
 
 
+class SiteConfigModelTest(TestCase):
+    def test_imagen_url_properties_fall_back_to_picsum_when_no_image(self):
+        config = SiteConfig.objects.create()
+        self.assertEqual(
+            config.hero_imagen_url, "https://picsum.photos/seed/norcargueros-hero/1200/840"
+        )
+        self.assertEqual(
+            config.nosotros_imagen_url, "https://picsum.photos/seed/norcargueros-nosotros/900/800"
+        )
+        self.assertEqual(
+            config.mapa_imagen_url, "https://picsum.photos/seed/norcargueros-mapa/900/640"
+        )
+
+
 class SeedDataTest(TestCase):
     def test_three_motocarros_seeded_with_specs(self):
         self.assertEqual(Motocarro.objects.count(), 3)
@@ -36,12 +51,16 @@ class SeedDataTest(TestCase):
         self.assertEqual(Repuesto.objects.count(), 4)
         self.assertTrue(Repuesto.objects.filter(slug="motor", categoria__slug="motor").exists())
 
+    def test_one_site_config_seeded(self):
+        self.assertEqual(SiteConfig.objects.count(), 1)
+
 
 class AdminRegistrationTest(TestCase):
     def test_models_registered(self):
         self.assertIn(Motocarro, admin.site._registry)
         self.assertIn(CategoriaRepuesto, admin.site._registry)
         self.assertIn(Repuesto, admin.site._registry)
+        self.assertIn(SiteConfig, admin.site._registry)
 
     def test_motocarro_changelist_loads(self):
         User = get_user_model()
@@ -49,6 +68,10 @@ class AdminRegistrationTest(TestCase):
         self.client.force_login(user)
         response = self.client.get("/admin/catalog/motocarro/")
         self.assertEqual(response.status_code, 200)
+
+    def test_site_config_has_add_permission_false_once_row_exists(self):
+        site_config_admin = SiteConfigAdmin(SiteConfig, admin.site)
+        self.assertFalse(site_config_admin.has_add_permission(None))
 
 
 from django.urls import reverse
@@ -93,6 +116,11 @@ class LandingViewTest(TestCase):
     def test_contact_section_has_no_form(self):
         response = self.client.get(reverse("catalog:landing"))
         self.assertNotContains(response, "<form")
+
+    def test_images_render_with_alt_text(self):
+        response = self.client.get(reverse("catalog:landing"))
+        self.assertContains(response, "<img")
+        self.assertContains(response, 'alt="Motocarro MTC 200')
 
 
 class PartsFilterViewTest(TestCase):

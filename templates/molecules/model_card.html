@@ -1,5 +1,5 @@
 <div class="bg-white border border-nc-border rounded-lg overflow-hidden flex flex-col">
-  <div class="h-[220px] w-full rounded-none bg-nc-border flex items-center justify-center text-nc-text-soft text-sm">Foto {{ m.nombre }}</div>
+  <img src="{{ m.imagen_url }}" alt="Motocarro {{ m.nombre }} en Cúcuta, Norte de Santander" class="h-[220px] w-full object-cover" loading="lazy">
   <div class="p-6 flex flex-col gap-3 flex-1">
     <div class="font-display font-extrabold text-[28px]">{{ m.nombre }}</div>
     <div class="text-nc-text-soft text-[15px] leading-normal">{{ m.descripcion }}</div>

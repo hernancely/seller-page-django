@@ -64,3 +64,34 @@ class Repuesto(models.Model):
         if self.imagen:
             return self.imagen.url
         return f"https://picsum.photos/seed/{self.slug}/400/320"
+
+
+class SiteConfig(models.Model):
+    hero_imagen = models.ImageField(upload_to="site/", null=True, blank=True)
+    nosotros_imagen = models.ImageField(upload_to="site/", null=True, blank=True)
+    mapa_imagen = models.ImageField(upload_to="site/", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Configuración del sitio"
+        verbose_name_plural = "Configuración del sitio"
+
+    def __str__(self):
+        return "Configuración del sitio"
+
+    @property
+    def hero_imagen_url(self):
+        if self.hero_imagen:
+            return self.hero_imagen.url
+        return "https://picsum.photos/seed/norcargueros-hero/1200/840"
+
+    @property
+    def nosotros_imagen_url(self):
+        if self.nosotros_imagen:
+            return self.nosotros_imagen.url
+        return "https://picsum.photos/seed/norcargueros-nosotros/900/800"
+
+    @property
+    def mapa_imagen_url(self):
+        if self.mapa_imagen:
+            return self.mapa_imagen.url
+        return "https://picsum.photos/seed/norcargueros-mapa/900/640"
