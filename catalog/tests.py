@@ -133,7 +133,7 @@ class LandingViewTest(TestCase):
 
     def test_gtm_container_is_rendered(self):
         response = self.client.get(reverse("catalog:landing"))
-        self.assertContains(response, "GTM-KHN9NB6H")
+        self.assertContains(response, "GTM-WV9L8X5X")
         self.assertContains(response, "googletagmanager.com/gtm.js")
         self.assertContains(response, "googletagmanager.com/ns.html")
 

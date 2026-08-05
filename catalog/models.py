@@ -78,7 +78,7 @@ class SiteConfig(models.Model):
     gtm_id = models.CharField(
         max_length=20,
         blank=True,
-        default="GTM-KHN9NB6H",
+        default="GTM-WV9L8X5X",
         help_text="ID del contenedor de Google Tag Manager (ej. GTM-XXXXXXX). Déjalo vacío para desactivarlo.",
     )
     hero_imagen = models.ImageField(upload_to="site/", null=True, blank=True)
