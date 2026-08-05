@@ -10,7 +10,7 @@ Instalar el contenedor de Google Tag Manager (`GTM-KHN9NB6H`) en todas las pági
    gtm_id = models.CharField(
        max_length=20,
        blank=True,
-       default="GTM-KHN9NB6H",
+       default="GTM-WV9L8X5X",
        help_text="ID del contenedor de Google Tag Manager. Déjalo vacío para desactivarlo.",
    )
    ```

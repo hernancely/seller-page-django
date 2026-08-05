@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='siteconfig',
             name='gtm_id',
-            field=models.CharField(blank=True, default='GTM-KHN9NB6H', help_text='ID del contenedor de Google Tag Manager (ej. GTM-XXXXXXX). Déjalo vacío para desactivarlo.', max_length=20),
+            field=models.CharField(blank=True, default='GTM-WV9L8X5X', help_text='ID del contenedor de Google Tag Manager (ej. GTM-XXXXXXX). Déjalo vacío para desactivarlo.', max_length=20),
         ),
     ]
